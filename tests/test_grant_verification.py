@@ -170,3 +170,27 @@ def test_purpose_constraint_is_evaluated():
 ])
 def test_unsupported_constraints_fail_closed(constraint):
     assert not evaluate_policy(_policy(PURPOSE_EQ, constraint), purpose="AcademicResearch")
+
+
+CONSORTIUM = {"permission": [{"action": "use", "assignee": "https://fair2adapt.eu/consortium"}]}
+
+
+@pytest.mark.parametrize("requester", [None, "did:web:example.org:anyone"])
+def test_unrecognised_assignee_is_refused(requester):
+    assert not evaluate_policy(CONSORTIUM, requester_did=requester)
+
+
+def test_named_assignee_is_permitted():
+    policy = {"permission": [{"action": "use", "assignee": [
+        {"uid": "https://example.org/other/did.json"},
+        {"@id": "https://example.org/consumer/did.json"},
+    ]}]}
+    assert evaluate_policy(policy, requester_did=DID)
+
+
+@pytest.mark.parametrize("did, url", [
+    ("did:web:example.org", "https://example.org/.well-known/did.json"),
+    ("did:web:example.org:consumer", "https://example.org/consumer/did.json"),
+])
+def test_did_url_matches_did_web_spec(did, url):
+    assert g._did_to_url(did) == url

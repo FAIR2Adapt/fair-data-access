@@ -112,7 +112,15 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add -f "$WRAPPED_KEY_PATH"
           git commit -m "Grant access: $REQUEST_DATASET → $REQUEST_DID"
-          git push
+          # Two approvals at once both push to main. Rebase onto the other
+          # run's commit and retry, rather than a concurrency group, which
+          # would cancel queued requests.
+          for attempt in 1 2 3 4 5; do
+            git pull --rebase --quiet && git push && exit 0
+            sleep $((attempt * 5))
+          done
+          echo "Could not push the wrapped key after 5 attempts" >&2
+          exit 1
 
       - name: Comment on issue (approved)
         run: |
