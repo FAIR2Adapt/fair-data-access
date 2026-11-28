@@ -22,19 +22,24 @@ def resolve_did(did: str) -> dict:
         raise ValueError(f"Unsupported DID method: {did}")
 
 
-def _resolve_did_web(did: str) -> dict:
-    """Resolve a did:web identifier."""
-    # did:web:example.com → https://example.com/.well-known/did.json
-    # did:web:example.com:path:to → https://example.com/path/to/did.json
+def did_web_url(did: str) -> str:
+    """The URL of a did:web identifier's DID document.
+
+    did:web:example.com → https://example.com/.well-known/did.json
+    did:web:example.com:path:to → https://example.com/path/to/did.json
+    """
     parts = did.split(":")[2:]  # remove 'did' and 'web'
     domain = parts[0].replace("%3A", ":")  # handle port encoding
 
     if len(parts) == 1:
-        url = f"https://{domain}/.well-known/did.json"
-    else:
-        path = "/".join(parts[1:])
-        url = f"https://{domain}/{path}/did.json"
+        return f"https://{domain}/.well-known/did.json"
+    path = "/".join(parts[1:])
+    return f"https://{domain}/{path}/did.json"
 
+
+def _resolve_did_web(did: str) -> dict:
+    """Resolve a did:web identifier."""
+    url = did_web_url(did)
     response = httpx.get(url, follow_redirects=True)
     response.raise_for_status()
     return response.json()

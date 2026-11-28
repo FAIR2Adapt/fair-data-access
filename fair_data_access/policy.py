@@ -10,6 +10,8 @@ from pathlib import Path
 import httpx
 from rdflib import Graph
 
+from fair_data_access.did import did_web_url
+
 
 ODRL_CONTEXT = "http://www.w3.org/ns/odrl.jsonld"
 
@@ -305,9 +307,16 @@ def evaluate_policy(
         return False
 
     for perm in permissions:
+        # An assignee restricts the permission to named parties. Fail closed:
+        # a party this evaluator cannot match to the requester (e.g. a
+        # consortium URI whose membership it cannot resolve) is a refusal.
+        assignee = perm.get("assignee", policy.get("assignee"))
+        if assignee is not None and not _assignee_matches(assignee, requester_did):
+            continue
+
         constraints = perm.get("constraint", [])
         if not constraints:
-            # No constraints = unconditionally permitted
+            # No constraints = permitted (to the assignee, if any)
             return True
 
         # Check all constraints. Fail closed: a constraint this evaluator
@@ -317,6 +326,24 @@ def evaluate_policy(
             return True
 
     return False
+
+
+def _assignee_matches(assignee, requester_did: str | None) -> bool:
+    """True if the requester is one of the parties named as assignee."""
+    if not requester_did:
+        return False
+    names = {requester_did}
+    if requester_did.startswith("did:web:"):
+        names.add(did_web_url(requester_did))
+    parties = assignee if isinstance(assignee, list) else [assignee]
+    return any(_party_id(p) in names for p in parties)
+
+
+def _party_id(party) -> str:
+    """A party's identifier, written as a string, {"@id": ...} or {"uid": ...}."""
+    if isinstance(party, dict) and "uid" in party:
+        return _ld_value(party["uid"])
+    return _ld_value(party)
 
 
 _EQ = ("eq", "odrl:eq", "http://www.w3.org/ns/odrl/2/eq")

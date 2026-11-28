@@ -16,6 +16,8 @@ from pathlib import Path
 import httpx
 from rdflib import RDF, Dataset, Namespace, URIRef
 
+from fair_data_access.did import did_web_url
+
 ODRL = Namespace("http://www.w3.org/ns/odrl/2/")
 NP = Namespace("http://www.nanopub.org/nschema#")
 NPX = Namespace("http://purl.org/nanopub/x/")
@@ -26,17 +28,14 @@ SPARQL_ENDPOINT = "https://query.knowledgepixels.com/repo/full"
 
 
 def _did_to_url(did: str) -> str:
-    """Convert a did:web identifier to its HTTPS URL.
+    """Convert a did:web identifier to the URL of its DID document.
 
-    e.g. did:web:fair2adapt.github.io:fair-data-access
+    Grants may name the assignee either way, e.g.
+    did:web:fair2adapt.github.io:fair-data-access
       → https://fair2adapt.github.io/fair-data-access/did.json
     """
     if did.startswith("did:web:"):
-        parts = did.replace("did:web:", "").split(":")
-        domain = parts[0]
-        path = "/".join(parts[1:]) if len(parts) > 1 else ""
-        url = f"https://{domain}/{path}/did.json" if path else f"https://{domain}/did.json"
-        return url
+        return did_web_url(did)
     return did
 
 
@@ -184,14 +183,19 @@ def signature_is_valid(trig: str) -> bool:
     """Check that a nanopub's signature matches its content and embedded key.
 
     This proves the record is intact, not who signed it: compare the
-    signing key (signing_public_key) to establish that.
+    signing key (signing_public_key) to establish that. A record altered
+    after signing fails the trusty-URI or signature check and returns False.
     """
     from nanopub import Nanopub
+    from nanopub.utils import MalformedNanopubError
 
     with tempfile.TemporaryDirectory() as tmpdir:
         tmp = Path(tmpdir) / "np.trig"
         tmp.write_text(trig)
-        return Nanopub(rdf=tmp).has_valid_signature
+        try:
+            return Nanopub(rdf=tmp).has_valid_signature
+        except MalformedNanopubError:
+            return False
 
 
 def signing_public_key(ds: Dataset, np_uri: URIRef) -> str:
