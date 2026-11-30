@@ -172,5 +172,5 @@ Apache License 2.0 — see [LICENSE](LICENSE).
 If you use this software, please cite it via [`CITATION.cff`](CITATION.cff), or:
 
 > Fouilloux, A. (2026). *fair-data-access: ODRL-based access control for FAIR Digital
-> Objects with nanopublication policies and encrypted data* (v0.2.0). Zenodo.
-> https://doi.org/10.5281/zenodo.22117251
+> Objects with nanopublication policies and encrypted data* (v0.3.0). Zenodo.
+> https://doi.org/10.5281/zenodo.24696918

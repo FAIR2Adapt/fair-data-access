@@ -19,13 +19,13 @@ license: Apache-2.0
 version: "0.3.0"
 date-released: "2026-11-28"
 # doi: is the CONCEPT DOI — it resolves to the latest version, so cite it for the project.
-doi: "10.5281/zenodo.22117251"
+doi: "10.5281/zenodo.24696917"
 identifiers:
   - type: doi
-    value: "10.5281/zenodo.22117251"
-    description: "Concept DOI (resolves to the latest version) — cite the project"
+    value: "10.5281/zenodo.24696917"
+    description: "Concept DOI (resolves to the latest version) — cite the project. Releases up to v0.2.2 are under the earlier concept DOI 10.5281/zenodo.22117251"
   - type: doi
-    value: "10.5281/zenodo.22843669"
+    value: "10.5281/zenodo.24696918"
     description: "Version DOI for v0.3.0 — pins this exact release; cite this from nanopubs"
 keywords:
   - FAIR Digital Objects
