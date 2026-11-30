@@ -1,7 +1,7 @@
 # Published artefacts
 
-Every URI below is live and independently resolvable. The software archive for v0.3.0 is
-https://doi.org/10.5281/zenodo.24696918 (concept DOI https://doi.org/10.5281/zenodo.24696917; releases up to
+Every URI below is live and independently resolvable. The software archive for v0.3.1 is
+https://doi.org/10.5281/zenodo.24697770 (concept DOI https://doi.org/10.5281/zenodo.24696917; releases up to
 v0.2.2 are under the earlier concept DOI https://doi.org/10.5281/zenodo.22117251). Nanopublications are cited in the
 `https://w3id.org/np/<code>` form because that is the one that content-negotiates to RDF; the
 Science Live platform also mints `https://w3id.org/sciencelive/np/<code>`, which currently

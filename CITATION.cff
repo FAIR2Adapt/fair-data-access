@@ -25,7 +25,7 @@ identifiers:
     value: "10.5281/zenodo.24696917"
     description: "Concept DOI (resolves to the latest version) — cite the project. Releases up to v0.2.2 are under the earlier concept DOI 10.5281/zenodo.22117251"
   - type: doi
-    value: "10.5281/zenodo.24696918"
+    value: "10.5281/zenodo.24697770"
     description: "Version DOI for v0.3.1 — pins this exact release; cite this from nanopubs"
 keywords:
   - FAIR Digital Objects
