@@ -8,15 +8,26 @@ name: Process Data Access Request
 #   decision, receives the dataset key and write access.
 # - The `deny` job answers every other outcome, including a failed `evaluate`.
 
+# One run per request: an issue created with the label fires both `opened`
+# and `labeled`, so react only to the label being added (or to a reopened
+# request, as the refusal message suggests).
 on:
   issues:
-    types: [opened, labeled]
+    types: [labeled, reopened]
 
 permissions: {}
 
+# Never process the same issue twice in parallel. The group is per issue, so
+# queuing here cannot drop another requester's request.
+concurrency:
+  group: access-request-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
 jobs:
   evaluate:
-    if: contains(github.event.issue.labels.*.name, 'access-request')
+    if: >-
+      (github.event.action == 'labeled' && github.event.label.name == 'access-request')
+      || (github.event.action == 'reopened' && contains(github.event.issue.labels.*.name, 'access-request'))
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -113,10 +124,15 @@ jobs:
           git add -f "$WRAPPED_KEY_PATH"
           git commit -m "Grant access: $REQUEST_DATASET → $REQUEST_DID"
           # Two approvals at once both push to main. Rebase onto the other
-          # run's commit and retry, rather than a concurrency group, which
-          # would cancel queued requests.
+          # run's commit and retry. If both wrapped a key for the same DID and
+          # dataset, keep ours (-X theirs: in a rebase, "theirs" is the commit
+          # being replayed); both wraps are valid. Abort a failed rebase so the
+          # next attempt starts clean.
           for attempt in 1 2 3 4 5; do
-            git pull --rebase --quiet && git push && exit 0
+            if git pull --rebase -X theirs --quiet && git push; then
+              exit 0
+            fi
+            git rebase --abort 2>/dev/null || true
             sleep $((attempt * 5))
           done
           echo "Could not push the wrapped key after 5 attempts" >&2
