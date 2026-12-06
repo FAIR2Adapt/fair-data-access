@@ -68,6 +68,11 @@ jobs:
           grep -q "PERMIT" /tmp/executed/01_provider.ipynb \
             || { echo "::error::provider did not record a policy decision"; exit 1; }
 
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'   # mystmd >= 1.15 requires Node >= 22
+
       - name: Build walkthrough site
         working-directory: examples/walkthrough
         run: |
