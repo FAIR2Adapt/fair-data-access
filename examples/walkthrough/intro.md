@@ -8,8 +8,11 @@ signed nanopublications.
 
 Everything here uses the same code, the same encryption, and the same
 nanopublication infrastructure that protects the Hamburg urban pluvial flood
-risk dataset in FAIR2Adapt. Only the dataset is synthetic — so the walkthrough
-is fully reproducible without licensing or privacy concerns.
+risk dataset in FAIR2Adapt. Only the dataset differs: the walkthrough uses the
+openly licensed example layer published with the Hamburg method
+([Zenodo, CC BY 4.0](https://doi.org/10.5281/zenodo.19860733)), with the same
+schema and building-level granularity as the protected layer, so it is fully
+reproducible without licensing or privacy concerns.
 
 ## What you will learn
 
@@ -43,10 +46,10 @@ access. Anyone can verify the chain.
 
 ## Adapting this to your own data
 
-This walkthrough uses a synthetic biodiversity dataset, but the framework is
+This walkthrough uses the open Hamburg example layer, but the framework is
 data-agnostic. To protect your own research data:
 
-1. Replace the CSV with your file
+1. Replace the example layer with your file
 2. Change the `datasetUri` in the ODRL policy
 3. Re-run the notebooks
 

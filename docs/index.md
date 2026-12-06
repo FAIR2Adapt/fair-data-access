@@ -13,7 +13,7 @@ This tool is designed for data that is **private but not sensitive** — data th
 
 ## How it works
 
-![How it works: Data Provider encrypts and publishes, GitHub Actions evaluates ODRL policy and wraps key, Data Consumer decrypts and runs analysis](images/how-it-works.svg)
+![How it works: Data Provider encrypts data and publishes the policy, GitHub Actions checks the purpose, verifies the provider-signed grant and wraps the key, Data Consumer decrypts and runs analysis](images/how-it-works.svg)
 
 ## Quick start
 
@@ -43,8 +43,11 @@ This tool is designed for data that is **private but not sensitive** — data th
 | Dataset | Description | Policy |
 |---------|-------------|--------|
 | `hamburg-buildings` | Building footprints with demographic indicators | Academic research only |
-| `hamburg-statistical-units` | Statistical units with social vulnerability indicators | Academic research only |
-| `hamburg-risk-private` | Building-level pluvial flood risk outputs (PFRMA, PFRWB) | Academic research only |
+
+Requests can be made for the datasets listed in
+[`policies/registry.json`](https://github.com/FAIR2Adapt/fair-data-access/blob/main/policies/registry.json);
+requests for any other dataset ID are refused. The walkthrough uses an openly licensed
+example layer of the same kind.
 
 ## Components
 
@@ -53,7 +56,7 @@ This tool is designed for data that is **private but not sensitive** — data th
 | ODRL policies | Nanopub network | Access terms (immutable, signed) |
 | Access grants | Nanopub network | Audit trail (immutable, signed) |
 | Encrypted data | Zenodo / S3 Pangeo@EOSC | Storage (publicly downloadable, encrypted) |
-| Key server | GitHub Pages + Actions | Key distribution + policy enforcement |
+| Key server | GitHub Pages + Actions | Checks requests, verifies grants, distributes wrapped keys |
 | Pipeline code | [urban_pfr_toolbox_hamburg](https://github.com/FAIR2Adapt/urban_pfr_toolbox_hamburg) | Flood risk processing |
 
 ## Links

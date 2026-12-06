@@ -18,7 +18,7 @@ flowchart TB
     end
 
     subgraph "Key Server (GitHub)"
-        GHA["GitHub Actions\n(policy evaluation)"]
+        GHA["GitHub Actions\n(purpose check, grant verification)"]
         GHP["GitHub Pages\n(wrapped keys)"]
         GHS["GitHub Secrets\n(dataset keys)"]
     end
@@ -36,9 +36,9 @@ flowchart TB
     RC -->|variableMeasured| NP3
     RC -->|distribution| ZEN
     RC -->|distribution| S3
-    GHA -->|evaluates| NP1
+    GHA -->|checks purpose against| NP1
+    GHA -->|verifies| NP2
     GHA -->|reads| GHS
-    GHA -->|publishes| NP2
     GHA -->|writes| GHP
 ```
 
@@ -91,28 +91,32 @@ Only the holder of the recipient's private key can reverse step 2 to derive the 
 sequenceDiagram
     participant R as Researcher
     participant GH as GitHub Issues
+    participant DP as Data provider
     participant GA as GitHub Actions
     participant DID as DID Resolver
     participant NP as Nanopub Network
     participant GP as GitHub Pages
 
-    R->>GH: Open access request issue
+    R->>GH: Open access request issue (dataset, DID, purpose)
+    Note over GH,GA: The workflow runs at once. With no grant yet,<br/>it answers "no grant found" and closes the issue.
+    DP->>GH: Review the request
+    DP->>NP: Publish access grant nanopub (ODRL Agreement), signed with the policy's key
+    DP->>GH: Reopen the issue (or the requester does)
     GH->>GA: Trigger workflow
+    GA->>GA: Validate the request (registered dataset, did:web DID, template purpose)
     GA->>DID: Resolve requester DID
-    DID-->>GA: Public key + credentials
-    GA->>NP: Fetch ODRL policy nanopub
-    NP-->>GA: Policy (JSON-LD)
-    GA->>GA: Evaluate policy
-    alt Policy permits
+    DID-->>GA: Public key
+    GA->>NP: Fetch ODRL policy, check the declared purpose
+    GA->>NP: Find and verify the grant (signature, same key as the policy, under that policy, not retracted)
+    alt Grant valid and purpose permitted
         GA->>GA: Wrap dataset key with requester's public key
-        GA->>GP: Publish wrapped key
-        GA->>NP: Publish access grant nanopub
-        GA->>GH: Comment: approved + key URL
-    else Policy denies
+        GA->>GP: Publish wrapped key (deploy started by the workflow)
+        GA->>GH: Comment: granted, key URL, encrypted data location, decrypt command
+    else Otherwise
         GA->>GH: Comment: denied + reason
     end
     R->>GP: Download wrapped key
-    R->>R: Unwrap key + decrypt data
+    R->>R: Unwrap key with private key, decrypt data
 ```
 
 ## Why not blockchain?
@@ -121,7 +125,7 @@ The nanopublication network provides the same guarantees often attributed to blo
 
 | Property | Blockchain | Nanopublications |
 |----------|-----------|-----------------|
-| Immutability | Hash-chain consensus | Content-addressed URI + cryptographic signature |
+| Tamper-evidence | Hash-chain consensus | Content-addressed URI + cryptographic signature (availability rests on replication across servers) |
 | Decentralization | Distributed ledger | Peer-to-peer nanopub servers |
 | Verifiability | Public ledger | Signed RDF, independently verifiable |
 | Audit trail | Transaction log | Access grant nanopubs |

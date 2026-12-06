@@ -43,14 +43,14 @@
   <line x1="450" y1="115" x2="450" y2="135" stroke="#184383" stroke-width="1.5" marker-end="url(#arrowTeal)"/>
 
   <rect x="340" y="140" width="220" height="50" rx="8" fill="white" stroke="#184383" stroke-width="1.5"/>
-  <text x="450" y="163" text-anchor="middle" font-size="13" font-weight="600" fill="#32373c">Wrap key for consumer</text>
-  <text x="450" y="179" text-anchor="middle" font-size="10" fill="#888">ECDH + AES-GCM</text>
+  <text x="450" y="163" text-anchor="middle" font-size="13" font-weight="600" fill="#32373c">Verify access grant</text>
+  <text x="450" y="179" text-anchor="middle" font-size="10" fill="#888">signed by the provider</text>
 
   <line x1="450" y1="190" x2="450" y2="210" stroke="#184383" stroke-width="1.5" marker-end="url(#arrowTeal)"/>
 
   <rect x="340" y="215" width="220" height="50" rx="8" fill="white" stroke="#184383" stroke-width="1.5"/>
-  <text x="450" y="238" text-anchor="middle" font-size="13" font-weight="600" fill="#32373c">Publish access grant</text>
-  <text x="450" y="254" text-anchor="middle" font-size="10" fill="#888">nanopub audit trail</text>
+  <text x="450" y="238" text-anchor="middle" font-size="13" font-weight="600" fill="#32373c">Wrap key for consumer</text>
+  <text x="450" y="254" text-anchor="middle" font-size="10" fill="#888">ECDH + AES-GCM</text>
 
   <!-- Column 3: Data Consumer -->
   <rect x="620" y="15" width="260" height="330" rx="10" fill="#f3953f" opacity="0.08" stroke="#f3953f" stroke-width="1.5"/>
