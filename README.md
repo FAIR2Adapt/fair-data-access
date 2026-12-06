@@ -91,9 +91,14 @@ fair-data-access did-doc did:web:myuni.edu:me public_key.pem
 # 3. Open an access request issue on GitHub
 #    (use the issue template at the data-access repo)
 
-# 4. After approval, download and decrypt
+# 4. After approval: download the wrapped key (the exact URL is in the issue comment)
 curl -o wrapped_key.json https://fair2adapt.github.io/fair-data-access/keys/<did-hash>/hamburg-buildings.key
-fair-data-access decrypt buildings.gpkg.enc -k <unwrapped-key>
+
+# 5. Download the encrypted data (location in the issue comment), then decrypt
+#    with your own private key: it unwraps the dataset key, then decrypts
+fair-data-access decrypt buildings.fgb.enc \
+  --wrapped-key wrapped_key.json \
+  --private-key ~/.fair-data-access/private_key.pem
 ```
 
 ### Integration with urban_pfr pipeline
