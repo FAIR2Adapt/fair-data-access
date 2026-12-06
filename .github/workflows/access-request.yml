@@ -142,6 +142,10 @@ jobs:
         run: |
           DID_HASH=$(echo -n "$REQUEST_DID" | sha256sum | cut -d' ' -f1)
           PAGES_URL="https://fair2adapt.github.io/fair-data-access"
+          # Name and location of the encrypted file, from the registry (the dataset
+          # id was validated against the registry in the evaluate job).
+          ENC_FILE=$(python3 -c 'import json, os; e = json.load(open("policies/registry.json"))[os.environ["REQUEST_DATASET"]]; print((e.get("encrypted_files") or [os.environ["REQUEST_DATASET"] + ".enc"])[0])')
+          ENC_WHERE=$(python3 -c 'import json, os; e = json.load(open("policies/registry.json"))[os.environ["REQUEST_DATASET"]]; d = (e.get("distributions") or [{}])[0]; print(d.get("contentUrl", "see the dataset RO-Crate") + (" (endpoint " + d["endpointUrl"] + ")" if d.get("endpointUrl") else ""))')
 
           gh issue comment "$ISSUE_NUMBER" --body "$(cat <<EOF
           ## Access Granted
@@ -153,11 +157,13 @@ jobs:
           **Wrapped key URL:**
           \`${PAGES_URL}/keys/${DID_HASH}/${REQUEST_DATASET}.key\`
 
-          **How to decrypt:**
+          **Encrypted data:** \`${ENC_FILE}\`, at ${ENC_WHERE}
+
+          **How to decrypt** (with fair-data-access v0.3.2 or later):
           \`\`\`bash
           curl -o wrapped_key.json "${PAGES_URL}/keys/${DID_HASH}/${REQUEST_DATASET}.key"
 
-          fair-data-access decrypt ${REQUEST_DATASET}.gpkg.enc \\
+          fair-data-access decrypt ${ENC_FILE} \\
             --wrapped-key wrapped_key.json \\
             --private-key your_private_key.pem
           \`\`\`

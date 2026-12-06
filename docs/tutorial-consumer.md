@@ -125,6 +125,17 @@ fs.get('afouilloux-fair2adapt/buildings.fgb.enc', 'buildings.fgb.enc')
 
 ### Decrypt
 
+From the command line (fair-data-access v0.3.2 or later): your private key unwraps
+the dataset key, which then decrypts the file.
+
+```bash
+fair-data-access decrypt buildings.fgb.enc \
+  --wrapped-key wrapped_key.json \
+  --private-key ~/.fair-data-access/private_key.pem
+```
+
+Or in Python:
+
 ```python
 from fair_data_access.keys import unwrap_key, load_wrapped_key
 from fair_data_access.encrypt import decrypt_file

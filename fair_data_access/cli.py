@@ -37,7 +37,15 @@ def cmd_encrypt(args):
 def cmd_decrypt(args):
     from fair_data_access.encrypt import decrypt_file
 
-    key = base64.b64decode(args.key)
+    if args.key:
+        key = base64.b64decode(args.key)
+    else:
+        # The usual path for a data consumer: unwrap the dataset key that the
+        # key server wrapped for your DID, using your own private key.
+        from fair_data_access.keys import load_wrapped_key, unwrap_key
+
+        private_pem = Path(args.private_key).expanduser().read_bytes()
+        key = unwrap_key(load_wrapped_key(Path(args.wrapped_key).expanduser()), private_pem)
     output_path = decrypt_file(args.input, args.output, key)
     print(f"Decrypted: {output_path}")
 
@@ -141,7 +149,9 @@ def main():
     # decrypt
     p = sub.add_parser("decrypt", help="Decrypt a file")
     p.add_argument("input", help="Encrypted file")
-    p.add_argument("-k", "--key", required=True, help="AES-256 key (base64)")
+    p.add_argument("-k", "--key", help="AES-256 dataset key (base64), if you hold it directly")
+    p.add_argument("--wrapped-key", help="Wrapped key file from the key server (wrapped for your DID)")
+    p.add_argument("--private-key", help="Your DID private key (PEM), to unwrap --wrapped-key")
     p.add_argument("-o", "--output", help="Output path")
 
     # keygen
@@ -172,6 +182,11 @@ def main():
     p.add_argument("-o", "--output", help="Output path")
 
     args = parser.parse_args()
+    if args.command == "decrypt":
+        if args.key and (args.wrapped_key or args.private_key):
+            parser.error("decrypt: give either -k, or --wrapped-key with --private-key, not both")
+        if not args.key and not (args.wrapped_key and args.private_key):
+            parser.error("decrypt: give -k, or both --wrapped-key and --private-key")
     if not args.command:
         parser.print_help()
         sys.exit(1)
