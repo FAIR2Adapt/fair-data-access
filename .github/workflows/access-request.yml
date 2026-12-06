@@ -86,6 +86,7 @@ jobs:
     permissions:
       contents: write
       issues: write
+      actions: write   # to start the Pages deploy that publishes the wrapped key
     env:
       REQUEST_DATASET: ${{ needs.evaluate.outputs.dataset }}
       REQUEST_DID: ${{ needs.evaluate.outputs.did }}
@@ -114,7 +115,7 @@ jobs:
             --did "$REQUEST_DID" \
             --public-key-pem "$PUBLIC_KEY_PEM_B64"
 
-      - name: Deploy wrapped key to GitHub Pages
+      - name: Push wrapped key to the repository
         env:
           WRAPPED_KEY_PATH: ${{ steps.wrap.outputs.wrapped_key_path }}
         run: |
@@ -138,6 +139,14 @@ jobs:
           echo "Could not push the wrapped key after 5 attempts" >&2
           exit 1
 
+      - name: Publish the wrapped key on GitHub Pages
+        # Pushes made with GITHUB_TOKEN do not trigger other workflows, so the
+        # key pushed above would not reach Pages on its own. workflow_dispatch is
+        # the exception: start the deploy explicitly.
+        run: gh workflow run deploy-pages.yml --ref main --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
       - name: Comment on issue (approved)
         run: |
           DID_HASH=$(echo -n "$REQUEST_DID" | sha256sum | cut -d' ' -f1)
@@ -154,7 +163,7 @@ jobs:
           - **Signature:** valid
           - **Authorized by:** policy publisher (signed with the same key as the policy)
 
-          **Wrapped key URL:**
+          **Wrapped key URL** (online within a few minutes):
           \`${PAGES_URL}/keys/${DID_HASH}/${REQUEST_DATASET}.key\`
 
           **Encrypted data:** \`${ENC_FILE}\`, at ${ENC_WHERE}
