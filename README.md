@@ -26,13 +26,16 @@ Nanopub Network          GitHub Pages/Actions       Zenodo / S3 Pangeo@EOSC
 
 1. Researcher finds a dataset via its RO-Crate metadata (on RO-Hub, Dataverse, etc.)
 2. Metadata references the ODRL policy (nanopub URI) and the key server (GitHub Pages)
-3. Researcher opens a GitHub Issue using the access request template
-4. GitHub Actions automatically:
-   - Resolves the requester's DID to get their public key
-   - Fetches the ODRL policy nanopub
-   - Evaluates the policy against the request
-   - If approved: wraps the dataset key, publishes it to GitHub Pages, records the grant as a nanopub
-5. Researcher downloads the wrapped key, decrypts the data, runs their analysis
+3. Researcher opens a GitHub Issue using the access request template (dataset, DID, purpose)
+4. The data provider reviews the request and, if approving, publishes an access grant
+   nanopub (ODRL Agreement) signed with the same key as the policy, then reopens the issue
+5. GitHub Actions automatically:
+   - Validates the request and resolves the requester's DID to get their public key
+   - Checks the declared purpose against the ODRL policy nanopub
+   - Verifies the grant: valid signature, same key as the policy, under that policy, not retracted
+   - If all pass: wraps the dataset key for the requester, publishes it on GitHub Pages, and
+     comments with the key URL, the encrypted data's location and the decrypt command
+6. Researcher downloads the wrapped key and the encrypted data, decrypts with their private key, runs their analysis
 
 ## Installation
 
@@ -67,7 +70,8 @@ fair-data-access encrypt buildings.gpkg --save-key dataset_key.txt
 # 5. Upload encrypted data to Zenodo/S3
 # 6. Store dataset_key.txt content as a GitHub Secret (KEY_HAMBURG_BUILDINGS)
 # 7. Publish ODRL policy as nanopub via Nanodash template (see below)
-# 8. Update policies/registry.json with the nanopub URI
+# 8. Update policies/registry.json with the nanopub URI, the encrypted file name and its
+#    distribution (used in the "Access Granted" answer)
 ```
 
 ### Publishing ODRL policies via Nanodash
@@ -75,7 +79,10 @@ fair-data-access encrypt buildings.gpkg --save-key dataset_key.txt
 Policies should be created via the Nanodash template forms to ensure compatibility:
 
 - **Policy template**: [Create ODRL Access Policy](https://nanodash.knowledgepixels.com/publish?template=https://w3id.org/np/RA61D4c7dB5t0B1mLhc78bN2vagqYTXQiJDKY0yImRULI)
-- **Grant template**: [Create ODRL Access Grant](https://nanodash.knowledgepixels.com/publish?template=https://w3id.org/np/RAeRMv6jOibLPIYBMOGu_FsX6NQ6B59KJCgCFkue4z7Ac)
+- **Grant template**: [Create ODRL Access Grant](https://nanodash.knowledgepixels.com/publish?template=https://w3id.org/np/RAoLSOhZx_dLX6xnGBN8o1aQSiD8HSrwBshfCjXXSslhE)
+
+Publish grants from the same platform and account as the policy: a grant is accepted only if it
+is signed with the same key as the policy.
 
 The `nanopubs/` directory also contains notebooks for programmatic template creation and retraction.
 
@@ -137,6 +144,7 @@ fair-data-access/
     nanopub_utils.py    # Nanopub publishing (policies + access grants)
     rocrate.py          # RO-Crate integration for encrypted data
     cli.py              # Command-line interface
+    grant.py            # Grant verification against the nanopub network
   scripts/              # GitHub Actions helper scripts
   nanopubs/
     config/             # JSON configs for policy nanopubs
@@ -144,10 +152,12 @@ fair-data-access/
     create_odrl_policy_nanopub.ipynb  # Programmatic policy generation
     disapprove_nanopub.ipynb  # Retract/disapprove nanopubs
   policies/             # ODRL policy files and registry
+  examples/walkthrough/ # Reproducible end-to-end walkthrough
+  tests/                # Test suite
   .github/
     workflows/          # Automated access request processing
     ISSUE_TEMPLATE/     # Access request form
-  docs/                 # GitHub Pages (served key files)
+  docs/                 # Documentation site and served files (wrapped keys, DID documents)
 ```
 
 ## Migrating to other platforms
@@ -166,7 +176,7 @@ The ODRL policies (as nanopubs), encrypted data packages, and RO-Crate metadata 
 - [ODRL](https://www.w3.org/TR/odrl-model/) -- W3C standard for digital rights
 - [Nanopublications](https://nanopub.net/) -- Decentralized, verifiable scientific assertions
 - [RO-Crate](https://www.researchobject.org/ro-crate/) -- Research Object packaging
-- [FAIR2Adapt](https://fair2adapt.eu/) -- FAIR data for climate adaptation
+- [FAIR2Adapt](https://fair2adapt-eosc.eu/) -- FAIR data for climate adaptation
 
 ## Licence
 

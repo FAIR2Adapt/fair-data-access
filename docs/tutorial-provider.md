@@ -114,13 +114,15 @@ Fill in:
 
 Click the **+** button on the permission group to add multiple permitted actions (e.g., Use and Reproduce), and on the prohibition group for multiple prohibited actions (e.g., Distribute and Commercialize).
 
-:::{tip}
-The policy nanopub is signed with your ORCID. Only you can publish grants against it — the system verifies that the grant publisher matches the policy publisher.
+:::{important}
+Your policy is signed with a key held by the platform you publish from (Nanodash, or Science Live). The system accepts a grant only if it is **signed with the same key as the policy**, not merely published under the same ORCID. Publish your grants from the **same platform and account** as the policy: Nanodash and Science Live use different keys, so a grant published on one will not be accepted for a policy published on the other.
 :::
 
 ### Update the policy registry
 
-After publishing, update `policies/registry.json` with the nanopub URI:
+After publishing, update `policies/registry.json` with the nanopub URI. The `encrypted_files`
+and `distributions` entries are also used in the "Access Granted" answer, to tell the requester
+which file to download and where:
 
 ```{code-block} json
 :caption: policies/registry.json
@@ -156,7 +158,7 @@ The researcher's GitHub Issue contains:
 
 If you approve, publish a grant using the **ODRL Access Grant for FAIR Data** template:
 
-**[Create ODRL Access Grant](https://nanodash.knowledgepixels.com/publish?template=https://w3id.org/np/RAeRMv6jOibLPIYBMOGu_FsX6NQ6B59KJCgCFkue4z7Ac)**
+**[Create ODRL Access Grant](https://nanodash.knowledgepixels.com/publish?template=https://w3id.org/np/RAoLSOhZx_dLX6xnGBN8o1aQSiD8HSrwBshfCjXXSslhE)**
 
 Fill in:
 
@@ -175,12 +177,13 @@ Nanodash requires HTTP(S) URIs for the assignee field. Convert `did:web:myuniver
 
 ### Trigger the key release
 
-After publishing the grant, add the `access-request` label to the researcher's GitHub Issue. The workflow will:
+The workflow already ran once when the issue was opened: with no grant yet, it answered "No valid ODRL Access Grant … found" and closed the issue. After publishing the grant, **reopen the issue** (or ask the requester to). The workflow runs again and:
 
-1. **Verify** the grant nanopub (signature + same signing key as the policy)
-2. **Wrap** the dataset key with the requester's public key
-3. **Deploy** the wrapped key to GitHub Pages
-4. **Comment** on the issue with the download URL
+1. **Checks** the request: registered dataset, `did:web` DID, and a declared purpose the policy permits
+2. **Verifies** the grant nanopub: valid signature, same signing key as the policy, issued under that policy, not retracted
+3. **Wraps** the dataset key with the requester's public key and pushes it to the repository
+4. **Publishes** the wrapped key on GitHub Pages (the workflow starts the deploy; the key is online within a few minutes)
+5. **Comments** on the issue with the key URL, the encrypted data's location and the decrypt command
 
 :::{important}
 Only grants signed by the same identity that published the policy are accepted. If someone else tries to publish a grant for your data, it will be rejected.
@@ -194,7 +197,7 @@ Go to **Settings → Secrets and variables → Actions** and add a secret for ea
 
 | Dataset | Secret name | Value |
 |---------|-------------|-------|
-| `hamburg-buildings` | `KEY_HAMBURG_BUILDINGS` | Hex-encoded key from Step 2 |
+| `hamburg-buildings` | `KEY_HAMBURG_BUILDINGS` | The key from Step 2, as saved by `--save-key` (base64; hex is also accepted) |
 
 The secret name follows the pattern `KEY_<DATASET_ID>` with hyphens replaced by underscores.
 
@@ -211,8 +214,9 @@ Push `policies/registry.json` and the workflow files. The system is now ready to
 To revoke a researcher's access, retract their grant nanopub:
 
 1. Find the grant nanopub URI (from the issue comment or nanopub network)
-2. Use `nanopubs/disapprove_nanopub.ipynb` to retract it
-3. Future key wrapping requests for that researcher will be denied
+2. Retract it **with the same key that signed the grant**: a retraction signed with any other key is ignored. In practice, retract from where you published it: Nanodash's retract option for grants made on Nanodash, Science Live for grants made there. `nanopubs/disapprove_nanopub.ipynb` signs with your local nanopub profile, so use it only for grants created with that profile
+3. Delete the researcher's wrapped key file under `docs/keys/<did-hash>/` and push, so it is no longer served
+4. Future key wrapping requests for that researcher will be denied
 
 :::{note}
 Revocation prevents new key distribution but does not invalidate already-downloaded wrapped keys. For full revocation, re-encrypt the data with a new key and update the GitHub Secret.

@@ -4,15 +4,17 @@ A reproducible walkthrough of the **FAIR2Adapt access control framework**.
 Shows how a real ODRL policy nanopublication protects a dataset, and how
 a researcher requests access and decrypts the data using their DID.
 
-> **The framework is production-ready. Only the dataset is synthetic.**
+> **The framework is production-ready. Only the dataset differs.**
 > Everything in this walkthrough uses the actual FAIR2Adapt encryption,
 > key-wrapping, DID resolution, and nanopublication signing pipelines —
 > the same code paths used for the Hamburg urban pluvial flood risk dataset.
-> The biodiversity observations in
-> [`data/synthetic-biodiversity-observations.csv`](data/README.md) are
-> fabricated so the example is fully reproducible without licensing or
-> privacy concerns. To adapt this walkthrough to real data, replace the
-> dataset file and update the policy URI — no code changes needed.
+> The data is the openly licensed building example layer published with the
+> Hamburg method ([Zenodo, CC BY 4.0](https://doi.org/10.5281/zenodo.19860733)):
+> same schema and building-level granularity as the protected layer, 37
+> buildings. `scripts/fetch_example_data.py` downloads it by DOI to
+> `data/hamburg-buildings-example.gpkg`; it is not stored in this repository.
+> To adapt this walkthrough to your own data, replace the dataset file and
+> update the policy URI — no code changes needed.
 
 ## What this walkthrough shows
 
@@ -80,7 +82,8 @@ examples/walkthrough/
 ├── 01_provider.py                      # Chapter 1
 ├── 02_consumer.py                      # Chapter 2
 ├── data/
-│   ├── synthetic-biodiversity-observations.csv
+│   ├── hamburg-buildings-example.gpkg  # Downloaded by scripts/fetch_example_data.py (not committed)
+│   ├── synthetic-biodiversity-observations.csv  # Earlier biodiversity demo, no longer used
 │   └── README.md
 ├── images/
 │   ├── how-it-works-simplified.svg     # Overview diagram
@@ -95,7 +98,8 @@ examples/walkthrough/
 │   │   └── example-consumer.json       # DID document
 │   └── README.md                       # Why private keys are NOT here
 └── policies/
-    └── example-policy.jsonld           # Example generated ODRL policy
+    ├── hamburg-buildings-example.jsonld  # The walkthrough's ODRL policy
+    └── example-policy.jsonld           # Earlier example policy
 ```
 
 ## Private keys
@@ -113,7 +117,7 @@ document to GitHub Pages (or any web server you control).
 
 ## Using your own data
 
-Replace `data/synthetic-biodiversity-observations.csv` with your dataset,
-update `datasetUri` in `policies/example-policy.jsonld` (or regenerate it
-in `01_provider.ipynb`), and re-run the notebooks. The workflow is
+Replace `data/hamburg-buildings-example.gpkg` with your dataset, update the
+target in `policies/hamburg-buildings-example.jsonld` (or regenerate it in
+`01_provider.ipynb`), and re-run the notebooks. The workflow is
 data-agnostic — it encrypts and gates access to whatever file you give it.

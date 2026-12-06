@@ -119,7 +119,7 @@ print(f"Decrypted: {decrypted_path}")
 # %% [markdown]
 # ## Step 5 — Verify the data
 #
-# Load the decrypted CSV and confirm it matches the original synthetic
+# Load the decrypted layer and confirm it matches the original example
 # dataset.
 
 # %%

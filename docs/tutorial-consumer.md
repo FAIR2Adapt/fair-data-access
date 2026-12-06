@@ -77,7 +77,7 @@ Open an [access request issue](https://github.com/FAIR2Adapt/fair-data-access/is
 |-------|---------|
 | Dataset ID | `hamburg-buildings` |
 | Your DID | `did:web:myuniversity.edu:researcher` |
-| Purpose | Academic Research |
+| Purpose | Academic Research (choose a purpose the policy permits; "Other" is refused) |
 | Affiliation | University of Oslo |
 | Justification | Validating flood risk model for coastal cities... |
 
@@ -85,15 +85,16 @@ Open an [access request issue](https://github.com/FAIR2Adapt/fair-data-access/is
 
 Unlike automated systems, the data provider **manually reviews** each request and decides whether to approve it. If approved, they publish an **ODRL Access Grant for FAIR Data** nanopub — a cryptographically signed, immutable record that you have been authorized.
 
-The GitHub Actions workflow then automatically:
+The workflow runs as soon as you open the issue. Until the provider has published a grant, its first answer is "No valid ODRL Access Grant … found" and the issue is closed: that means **not yet**, not a refusal. Once the grant is published, the provider (or you) reopens the issue, and the workflow:
 
-1. Verifies the grant nanopub (checks signature and that the grant was published by the policy owner)
-2. Wraps the dataset key with your public key (from your DID)
-3. Deploys the wrapped key to GitHub Pages
-4. Comments on your issue with the download URL
+1. Checks your request: a registered dataset, a `did:web` DID, and a purpose the policy permits
+2. Verifies the grant nanopub: valid signature, signed with the same key as the policy, issued under that policy, not retracted
+3. Wraps the dataset key with your public key (from your DID)
+4. Publishes the wrapped key on GitHub Pages (online within a few minutes)
+5. Comments on your issue with the key URL, where to download the encrypted data, and the decrypt command
 
 :::{note}
-You will receive a GitHub notification when the issue is updated. If denied, the comment will explain why and suggest next steps.
+You will receive a GitHub notification when the issue is updated. If denied, the comment gives the reason.
 :::
 
 ## Step 5: Download and decrypt
@@ -183,13 +184,14 @@ result = verify_access(
 
 print(f"Access granted: {result['granted']}")
 print(f"Grant nanopub: {result['grant_nanopub']}")
-print(f"Signature valid, creator authorized: {result['granted']}")
+print(f"Reason: {result['reason']}")
 ```
 
-This checks:
-1. A valid grant nanopub exists on the nanopub network
-2. The grant's cryptographic signature is valid
-3. The grant was published by the same identity that published the policy
+This checks, from public records only:
+1. A grant nanopub exists for you and this dataset, under this policy
+2. Its cryptographic signature is valid
+3. It was signed with the same key as the policy (not merely by someone naming the same person)
+4. Neither the grant nor the policy has been retracted by that key's holder
 
 ## Troubleshooting
 
@@ -197,9 +199,12 @@ This checks:
 
 The GitHub issue comment will explain why. Common reasons:
 
-- **No grant found**: The data provider has not yet published an ODRL Access Grant for your request. Contact them directly.
-- **DID not resolvable**: Your `did.json` is not accessible at the expected URL.
-- **Dataset not found**: The dataset ID doesn't exist in the policy registry.
+- **"No ODRL Access Grant for FAIR Data found for this requester and dataset"**: the provider has not published a grant yet. Wait for their review; the issue is reopened once the grant exists.
+- **"Grant(s) found but none are valid …"**: a grant exists but is under another policy, signed with another key, or retracted. Contact the provider.
+- **"The declared purpose is not permitted by the policy"** or **"The request must declare one of the purposes the policy permits"**: choose a purpose the policy allows ("Other" cannot be checked and is refused).
+- **"Invalid DID: only did:web identifiers are supported"**: use a `did:web:…` identifier, not a URL or another DID method.
+- **"Unknown dataset ID"**: the dataset is not in the policy registry.
+- **"The request could not be processed (for example, the DID could not be resolved)"**: usually your `did.json` is not accessible at the expected URL (see below).
 
 ### DID resolution fails
 
