@@ -18,10 +18,10 @@ jobs:
   test-and-build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: '3.12'
 
@@ -69,7 +69,7 @@ jobs:
             || { echo "::error::provider did not record a policy decision"; exit 1; }
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: '22'   # mystmd >= 1.15 requires Node >= 22
 
@@ -80,7 +80,7 @@ jobs:
           myst build --html
 
       - name: Upload book artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: walkthrough-book
           path: examples/walkthrough/_build/html
